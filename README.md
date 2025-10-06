@@ -23,6 +23,4 @@ El objetivo es ofrecer una plataforma para gestionar y reproducir música con un
 - 📊 Verificación de rendimiento con **JMeter**  
 - 🛠️ Documentación clara en este repo  
 
----
 
-## 📁 Estructura del proyecto
