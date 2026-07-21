@@ -1,4 +1,6 @@
 from django.shortcuts import render
+from django.http import JsonResponse
+import requests
 from .models import Album, Playlist
 
 # Vista de inicio / home
@@ -23,3 +25,29 @@ def playlists(request):
 def lista_playlists(request):
     playlists = Playlist.objects.all()
     return render(request, "music/playlists.html", {"playlists": playlists})
+
+# Búsqueda de canciones usando Deezer API
+def search_songs(request):
+    query = request.GET.get('q', '')
+    if not query:
+        return JsonResponse({'tracks': []})
+    
+    try:
+        # Call Deezer API for search
+        response = requests.get(
+            f'https://api.deezer.com/search/track?q={query}&limit=20'
+        )
+        data = response.json()
+        
+        tracks = []
+        for item in data.get('data', []):
+            tracks.append({
+                'title': item['title'],
+                'artist': item['artist']['name'],
+                'cover': item['album']['cover_medium'],
+                'youtube_id': None  # We'll search YouTube by track name + artist in frontend
+            })
+        
+        return JsonResponse({'tracks': tracks})
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=500)
