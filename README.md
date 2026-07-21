@@ -1,14 +1,14 @@
-# 🎶 App-de-musica
+# App-de-musica
 
 ---
 
-## 🚀 Descripción
-**App-de-musica** es una aplicación web creada con **Python + Django** 🐍⚡ y verificada con **Apache JMeter** 📊 para pruebas de rendimiento y carga.  
+## Descripción
+**App-de-musica** es una aplicación web creada con **Python + Django**  y verificada con **Apache JMeter** 📊 para pruebas de rendimiento y carga.  
 El objetivo es ofrecer una plataforma para gestionar y reproducir música con un backend sólido y probado bajo escenarios de alta concurrencia.
 
 ---
 
-## 🧰 Tecnologías usadas
+## Tecnologías usadas
 - **Django** (backend y API REST)  
 - **Python 3.11+**  
 - **PostgreSQL / SQLite** (base de datos)  
@@ -16,11 +16,11 @@ El objetivo es ofrecer una plataforma para gestionar y reproducir música con un
 
 ---
 
-## ✨ Características
-- 📂 Gestión de listas de reproducción  
-- 🔒 Sistema de usuarios con login y registro  
-- 🎧 Reproducción de canciones  
-- 📊 Verificación de rendimiento con **JMeter**  
-- 🛠️ Documentación clara en este repo  
+##  Características
+-  Gestión de listas de reproducción  
+-  Sistema de usuarios con login y registro  
+-  Reproducción de canciones  
+-  Verificación de rendimiento con **JMeter**  
+-  Documentación clara en este repo  
 
 
