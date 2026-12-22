@@ -60,6 +60,33 @@ def catalog(request):
     return reply
 
 
+# Las canciones más escuchadas del momento en Colombia (lista pública de iTunes)
+TOP_FEED = 'https://itunes.apple.com/co/rss/topsongs/limit=30/json'
+
+
+def top_songs(request):
+    try:
+        response = requests.get(TOP_FEED, timeout=8)
+        response.raise_for_status()
+        tracks = []
+        for entry in response.json()['feed']['entry']:
+            preview = next((link['attributes']['href'] for link in entry['link']
+                            if link['attributes'].get('type', '').startswith('audio')), None)
+            if preview:
+                tracks.append({
+                    'title': entry['im:name']['label'],
+                    'artist': entry['im:artist']['label'],
+                    'cover': entry['im:image'][-1]['label'].replace('170x170', '300x300'),
+                    'previewUrl': preview,
+                })
+    except (requests.RequestException, ValueError, KeyError, TypeError, IndexError):
+        return JsonResponse({'tracks': []}, status=502)
+
+    reply = JsonResponse({'tracks': tracks})
+    reply['Cache-Control'] = 'public, max-age=900, s-maxage=3600'
+    return reply
+
+
 # Ids de video de YouTube para una canción
 def youtube_video(request):
     title = request.GET.get('title', '').strip()

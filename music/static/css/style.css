@@ -340,6 +340,7 @@ svg .solid { fill: currentColor; }
 .queue-row { display: flex; align-items: center; gap: 8px; }
 .queue-play { flex: 1; min-width: 0; padding: 8px 0; text-align: left; }
 .section-title { margin: 32px 0 8px; font-size: 28px; }
+.mix-actions { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 
 /* Reproductor */
 .player {
@@ -453,6 +454,7 @@ input[type="range"] { accent-color: var(--accent); cursor: pointer; }
   }
 
   .custom-btn { margin-left: auto; }
+  #install:not([hidden]) + .custom-btn { margin-left: 0; }
   .nav { order: 2; width: 100%; font-size: 15px; }
   .search { order: 3; width: 100%; }
 
@@ -497,6 +499,15 @@ input[type="range"] { accent-color: var(--accent); cursor: pointer; }
 
 @media (max-width: 420px) {
   .logo { font-size: 24px; }
+
+  /* Con «Instalar» visible, Personalizar queda solo con su icono (el texto lo sigue leyendo el lector de pantalla) */
+  #install:not([hidden]) + .custom-btn .btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

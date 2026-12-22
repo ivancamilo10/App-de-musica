@@ -195,6 +195,81 @@ async function chooseMood(mood) {
   }
 }
 
+// ---------- Éxitos del momento (lo que sale al abrir Inicio) ----------
+let topCache = null;
+
+async function showTop() {
+  const list = $('mix-list');
+  if (!list) return;
+  const request = ++moodRequest;
+  document.querySelectorAll('.mood').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  $('mix-title').textContent = 'Lo que está sonando';
+  $('play-mix').disabled = true;
+  showMessage(list, 'Buscando canciones…');
+  try {
+    if (!topCache) {
+      const res = await fetch('/exitos/');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { tracks } = await res.json();
+      if (tracks.length) topCache = tracks;
+    }
+    if (request !== moodRequest) return;
+    mix = topCache ?? [];
+    if (!mix.length) return showMessage(list, 'No encontramos canciones.', showTop);
+    renderTracks(list, mix);
+    $('play-mix').disabled = false;
+  } catch (err) {
+    if (request !== moodRequest) return;
+    console.error(err);
+    showMessage(list, 'No se pudo conectar con el servicio de música. Revisa tu conexión.', showTop);
+  }
+}
+
+// ---------- Al azar ----------
+const RANDOM_ARTISTS = [
+  'Shakira', 'Juanes', 'Karol G', 'Bad Bunny', 'Carlos Vives', 'Maluma', 'Soda Stereo', 'Maná',
+  'Luis Miguel', 'Celia Cruz', 'Joe Arroyo', 'Silvestre Dangond', 'Morat', 'Rosalía', 'Queen',
+  'The Beatles', 'Michael Jackson', 'Coldplay', 'The Weeknd', 'Taylor Swift', 'Daft Punk',
+  'Bob Marley', 'Adele', 'Arctic Monkeys', 'Metallica', 'Billie Eilish', 'Kendrick Lamar',
+];
+
+function shuffled(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+async function playRandom() {
+  const list = $('mix-list');
+  if (!list) return;
+  const request = ++moodRequest;
+  document.querySelectorAll('.mood').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+  $('mix-title').textContent = 'Al azar';
+  $('play-mix').disabled = true;
+  showMessage(list, 'Buscando canciones…');
+  try {
+    const lists = await Promise.all(shuffled(RANDOM_ARTISTS).slice(0, 6)
+      .map((artist) => searchTracks(artist, 15, '&attribute=artistTerm')));
+    if (request !== moodRequest) return;
+    mix = shuffled(lists.flatMap((tracks) => shuffled(tracks).slice(0, 3)));
+    if (!mix.length) return showMessage(list, 'No encontramos canciones.', playRandom);
+    renderTracks(list, mix);
+    $('play-mix').disabled = false;
+    playFrom(mix, 0);
+  } catch (err) {
+    if (request !== moodRequest) return;
+    console.error(err);
+    showMessage(list, 'No se pudo conectar con el servicio de música. Revisa tu conexión.', playRandom);
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (e.target.closest('#random-mix')) playRandom();
+});
+
 // ---------- Personalizar ----------
 function initCustomize() {
   const dialog = $('custom');
@@ -509,7 +584,8 @@ function initPage() {
   renderSaved();
   renderPlaylists();
   renderRecent();
-  chooseMood(document.documentElement.dataset.mood);
+  applyLook();
+  showTop();
 }
 
 document.addEventListener('DOMContentLoaded', () => {

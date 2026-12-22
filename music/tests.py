@@ -52,3 +52,22 @@ class CatalogTests(TestCase):
         with patch('music.views.requests.get', side_effect=requests.ConnectionError):
             reply = self.client.get(reverse('music:catalog'), {'term': 'x'})
         self.assertEqual(reply.status_code, 502)
+
+
+class TopSongsTests(TestCase):
+    def test_convierte_la_lista_de_itunes(self):
+        entry = {
+            'im:name': {'label': 'Thunder'},
+            'im:artist': {'label': 'Imagine Dragons'},
+            'im:image': [{'label': 'https://x/170x170bb.png'}],
+            'link': [{'attributes': {'type': 'text/html', 'href': 'https://x/pagina'}},
+                     {'attributes': {'type': 'audio/x-m4a', 'href': 'https://x/audio.m4a'}}],
+        }
+        response = Mock()
+        response.json.return_value = {'feed': {'entry': [entry]}}
+        with patch('music.views.requests.get', return_value=response):
+            tracks = self.client.get(reverse('music:top')).json()['tracks']
+        self.assertEqual(tracks, [{
+            'title': 'Thunder', 'artist': 'Imagine Dragons',
+            'cover': 'https://x/300x300bb.png', 'previewUrl': 'https://x/audio.m4a',
+        }])

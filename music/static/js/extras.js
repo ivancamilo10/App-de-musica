@@ -108,3 +108,27 @@ function initExtras() {
     Object.entries(handlers).forEach(([name, fn]) => navigator.mediaSession.setActionHandler(name, fn));
   }
 }
+
+// ---------- Acceso directo en la pantalla de inicio ----------
+let installPrompt = null;
+const isInstalled = matchMedia('(display-mode: standalone)').matches;
+
+// Chrome avisa cuando la app se puede instalar; se guarda para lanzarlo con el botón
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  $('install').hidden = false;
+});
+window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+
+// En Android se muestra siempre: si Chrome no ofrece el diálogo, explica cómo hacerlo
+if (!isInstalled && /Android/i.test(navigator.userAgent)) $('install').hidden = false;
+
+$('install').addEventListener('click', async () => {
+  if (!installPrompt) return showToast('Abre el menú ⋮ de Chrome y toca «Añadir a pantalla de inicio»');
+  const prompt = installPrompt;
+  installPrompt = null; // cada aviso solo se puede usar una vez
+  prompt.prompt();
+  const { outcome } = await prompt.userChoice;
+  if (outcome === 'accepted') $('install').hidden = true;
+});
