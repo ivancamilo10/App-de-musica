@@ -8,4 +8,6 @@ urlpatterns = [
     path('biblioteca/', views.biblioteca, name='biblioteca'),
     path('playlists/', views.playlists, name='playlists'),
     path('search/', views.search_songs, name='search'),
+    path('youtube/', views.youtube_video, name='youtube'),
+    path('sw.js', views.service_worker, name='sw'),
 ]

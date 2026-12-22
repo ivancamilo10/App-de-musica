@@ -1,38 +1,19 @@
 {% extends 'music/base.html' %}
-{% load static %}
 
-{% block title %}SoundWave - Tu biblioteca{% endblock %}
+{% block title %}moodpy - Guardadas{% endblock %}
 
 {% block content %}
-  <div class="content-section">
-    <h2 style="font-size: 32px; font-weight: 700; margin-bottom: 24px;">Tu biblioteca</h2>
-    
-    <div class="cards-grid">
-      <div class="card">
-        <div class="card-image-wrapper">
-          <img class="card-image" src="https://i.scdn.co/image/ab67616d0000b2738863bc11d2aa12b54f5aeb36" alt="After Hours album" loading="lazy">
-          <button class="card-play-btn" aria-label="Play After Hours">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M8 5v14l11-7z" fill="currentColor"/>
-            </svg>
-          </button>
-        </div>
-        <h4 class="card-title">After Hours</h4>
-        <p class="card-subtitle">Album • The Weeknd</p>
-      </div>
-      
-      <div class="card">
-        <div class="card-image-wrapper">
-          <img class="card-image" src="https://i.scdn.co/image/ab67616d0000b27398ea0e689c91f8fea726d9bb" alt="Whole Lotta Red album" loading="lazy">
-          <button class="card-play-btn" aria-label="Play Whole Lotta Red">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M8 5v14l11-7z" fill="currentColor"/>
-            </svg>
-          </button>
-        </div>
-        <h4 class="card-title">Whole Lotta Red</h4>
-        <p class="card-subtitle">Album • Playboi Carti</p>
-      </div>
+  <section class="page">
+    <h1 class="page-title">Guardadas</h1>
+    <p class="note">Se guardan en este navegador.</p>
+    <ul class="tracks" id="saved-list"></ul>
+    <p class="empty" id="saved-empty" hidden>
+      Todavía no has guardado canciones. Toca el corazón de una canción y aparecerá aquí.
+      <a href="{% url 'music:home' %}">Elegir un ánimo</a>
+    </p>
+    <div id="recent" hidden>
+      <h2 class="section-title">Escuchadas hace poco</h2>
+      <ul class="tracks" id="recent-list"></ul>
     </div>
-  </div>
+  </section>
 {% endblock %}

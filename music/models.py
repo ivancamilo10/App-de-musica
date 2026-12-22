@@ -20,6 +20,16 @@ class Cancion(models.Model):
     def __str__(self):
         return self.titulo
     
+class YouTubeMatch(models.Model):
+    """Resultado de una búsqueda en YouTube, para no gastar cuota dos veces."""
+    consulta = models.CharField(max_length=200, unique=True)
+    video_ids = models.JSONField(default=list)
+    actualizado = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.consulta
+
+
 class Playlist(models.Model):
     nombre = models.CharField(max_length=100)
     usuario = models.ForeignKey(User, on_delete=models.CASCADE, related_name='playlists')

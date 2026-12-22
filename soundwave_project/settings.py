@@ -12,7 +12,9 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
+import dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,13 +26,22 @@ load_dotenv(os.path.join(BASE_DIR, '.env'))
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-a=#4+*sy80&8-3opwx$qsxmc$yt9-%d@&s^-+bl=x7i*r87y^_'
+# En Vercel la clave es obligatoria y viene de las variables de entorno
+ON_VERCEL = bool(os.getenv('VERCEL'))
+# Sin SECRET_KEY se genera una temporal (las sesiones de /admin/ no durarían)
+SECRET_KEY = os.getenv('SECRET_KEY') or (
+    get_random_secret_key() if ON_VERCEL else 'django-insecure-solo-para-desarrollo-local'
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv('DEBUG', 'False' if ON_VERCEL else 'True') == 'True'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '.vercel.app'] + [
+    host for host in os.getenv('ALLOWED_HOSTS', '').split(',') if host
+]
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
+# YouTube bloquea muchos videos si no recibe el origen de la página que los inserta
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 
 
 # Application definition
@@ -85,6 +96,10 @@ DATABASES = {
     }
 }
 
+# Postgres (Neon, Supabase...) cuando existe DATABASE_URL
+if os.getenv('DATABASE_URL'):
+    DATABASES['default'] = dj_database_url.config(conn_max_age=0, ssl_require=True)
+
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -121,6 +136,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Media files (uploads)
 import os

@@ -1,37 +1,28 @@
 {% extends 'music/base.html' %}
-{% load static %}
 
-{% block title %}SoundWave - Playlists{% endblock %}
+{% block title %}moodpy - Playlists{% endblock %}
 
 {% block content %}
-  <div class="content-section">
-    <h2 style="font-size: 32px; font-weight: 700; margin-bottom: 24px;">Tus playlists</h2>
-    
-    <div class="cards-grid">
-      {% if user.is_authenticated %}
-        {% for playlist in user.playlists.all %}
-          <div class="card">
-            <div class="card-image-wrapper">
-              {% if playlist.portada %}
-                <img class="card-image" src="{{ playlist.portada.url }}" alt="{{ playlist.nombre }}">
-              {% else %}
-                <img class="card-image" src="https://via.placeholder.com/300x300/1a1a1a/ffffff?text=Playlist" alt="{{ playlist.nombre }}">
-              {% endif %}
-              <button class="card-play-btn">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M8 5v14l11-7z" fill="currentColor"/>
-                </svg>
-              </button>
-            </div>
-            <h4 class="card-title">{{ playlist.nombre }}</h4>
-            <p class="card-subtitle">Playlist • {{ playlist.usuario.username }}</p>
-          </div>
-        {% empty %}
-          <p style="color: var(--text-secondary);">No tienes playlists aún. ¡Crea una!</p>
+  <section class="page">
+    <h1 class="page-title">Playlists</h1>
+    <p class="note">Se guardan en este navegador.</p>
+    <div id="lists"></div>
+    <p class="empty" id="lists-empty" hidden>
+      Todavía no tienes playlists. Toca el botón + de una canción para crear la primera.
+      <a href="{% url 'music:home' %}">Elegir un ánimo</a>
+    </p>
+
+    {% if playlists %}
+      <h2>De tu cuenta</h2>
+      <ul class="playlists">
+        {% for playlist in playlists %}
+          <li>
+            {% if playlist.portada %}<img src="{{ playlist.portada.url }}" alt="">{% endif %}
+            <strong>{{ playlist.nombre }}</strong>
+            <span>{{ playlist.canciones.count }} canciones</span>
+          </li>
         {% endfor %}
-      {% else %}
-        <p style="color: var(--text-secondary);">Inicia sesión para ver tus playlists</p>
-      {% endif %}
-    </div>
-  </div>
+      </ul>
+    {% endif %}
+  </section>
 {% endblock %}

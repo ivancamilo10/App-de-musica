@@ -1,7 +1,84 @@
+import os
+from datetime import timedelta
+
+from django.conf import settings
+from django.db import DatabaseError
 from django.shortcuts import render
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
+from django.utils import timezone
+from dotenv import dotenv_values
 import requests
-from .models import Album, Playlist
+from .models import Album, Playlist, YouTubeMatch
+
+# YouTube no permite conservar sus datos más de 30 días
+YOUTUBE_CACHE = timedelta(days=30)
+
+
+def youtube_api_key():
+    # Los archivos se leen en cada petición para no reiniciar al cambiar la clave.
+    # En Vercel no existen (.vercelignore) y se usa la variable de entorno.
+    for name in ('.env.local', '.env'):
+        key = dotenv_values(settings.BASE_DIR / name).get('YOUTUBE_API_KEY')
+        if key:
+            return key
+    return os.getenv('YOUTUBE_API_KEY')
+
+
+# El service worker se sirve desde la raíz para que controle toda la app
+def service_worker(request):
+    code = (settings.BASE_DIR / 'music' / 'sw.js').read_text(encoding='utf-8')
+    return HttpResponse(code, content_type='application/javascript')
+
+
+# Ids de video de YouTube para una canción
+def youtube_video(request):
+    title = request.GET.get('title', '').strip()
+    artist = request.GET.get('artist', '').strip()
+    if not title:
+        return JsonResponse({'configured': True, 'ids': []}, status=400)
+
+    key = youtube_api_key()
+    if not key:
+        return JsonResponse({'configured': False, 'ids': []})
+
+    query = f'{artist} {title}'.strip().lower()[:200]
+    try:
+        match = YouTubeMatch.objects.filter(
+            consulta=query, actualizado__gte=timezone.now() - YOUTUBE_CACHE
+        ).first()
+    except DatabaseError:
+        match = None  # sin base de datos se sigue buscando, solo sin caché
+    if match:
+        return JsonResponse({'configured': True, 'ids': match.video_ids})
+
+    try:
+        response = requests.get(
+            'https://www.googleapis.com/youtube/v3/search',
+            params={
+                'part': 'id',
+                'q': query,
+                'type': 'video',
+                'videoEmbeddable': 'true',
+                'videoCategoryId': '10',  # Música
+                'maxResults': 5,
+            },
+            # La clave va en cabecera para que no aparezca en URLs ni en errores
+            headers={'X-Goog-Api-Key': key},
+            timeout=8,
+        )
+        response.raise_for_status()
+        ids = [item['id']['videoId'] for item in response.json().get('items', [])]
+    except (requests.RequestException, ValueError, KeyError):
+        status = getattr(locals().get('response'), 'status_code', None)
+        reason = {400: 'key', 401: 'key', 403: 'quota', 429: 'quota'}.get(status, 'error')
+        return JsonResponse({'configured': True, 'ids': [], 'reason': reason})
+
+    try:
+        YouTubeMatch.objects.update_or_create(consulta=query, defaults={'video_ids': ids})
+    except DatabaseError:
+        pass
+    return JsonResponse({'configured': True, 'ids': ids})
+
 
 # Vista de inicio / home
 def home(request):

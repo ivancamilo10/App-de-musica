@@ -1,3 +1,38 @@
-from django.test import TestCase
+from unittest.mock import Mock, patch
 
-# Create your tests here.
+import requests
+from django.test import TestCase
+from django.urls import reverse
+
+from .models import YouTubeMatch
+
+SONG = {'title': 'Thunder', 'artist': 'Imagine Dragons'}
+
+
+class YouTubeVideoTests(TestCase):
+    def get(self):
+        return self.client.get(reverse('music:youtube'), SONG).json()
+
+    @patch('music.views.youtube_api_key', return_value=None)
+    def test_sin_clave_no_busca(self, _):
+        with patch('music.views.requests.get') as api:
+            self.assertEqual(self.get(), {'configured': False, 'ids': []})
+        api.assert_not_called()
+
+    @patch('music.views.youtube_api_key', return_value='clave-falsa')
+    def test_segunda_busqueda_sale_de_la_cache(self, _):
+        response = Mock()
+        response.json.return_value = {'items': [{'id': {'videoId': 'abc'}}]}
+        with patch('music.views.requests.get', return_value=response) as api:
+            self.assertEqual(self.get()['ids'], ['abc'])
+            self.assertEqual(self.get()['ids'], ['abc'])
+        api.assert_called_once()
+        self.assertNotIn('clave-falsa', str(api.call_args.kwargs['params']))
+
+    @patch('music.views.youtube_api_key', return_value='clave-falsa')
+    def test_cuota_agotada_no_se_guarda(self, _):
+        response = Mock(status_code=403)
+        response.raise_for_status.side_effect = requests.HTTPError('403')
+        with patch('music.views.requests.get', return_value=response):
+            self.assertEqual(self.get(), {'configured': True, 'ids': [], 'reason': 'quota'})
+        self.assertFalse(YouTubeMatch.objects.exists())

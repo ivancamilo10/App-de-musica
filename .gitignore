@@ -1,0 +1,5 @@
+# Claves locales: nunca se suben
+.env
+.env.local
+staticfiles/
+__pycache__/
