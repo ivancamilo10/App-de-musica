@@ -30,6 +30,36 @@ def service_worker(request):
     return HttpResponse(code, content_type='application/javascript')
 
 
+# Catálogo de canciones. Se consulta desde el servidor porque en iPhone
+# iTunes responde redirigiendo a la app Música y el navegador no puede leerlo.
+def catalog(request):
+    term = request.GET.get('term', '').strip()[:100]
+    if not term:
+        return JsonResponse({'results': []}, status=400)
+
+    limit = request.GET.get('limit', '')
+    params = {
+        'term': term,
+        'media': 'music',
+        'entity': 'song',
+        'limit': min(int(limit), 50) if limit.isdecimal() else 25,
+    }
+    if request.GET.get('attribute') == 'artistTerm':
+        params['attribute'] = 'artistTerm'
+
+    try:
+        response = requests.get('https://itunes.apple.com/search', params=params, timeout=8)
+        response.raise_for_status()
+        results = response.json()['results']
+    except (requests.RequestException, ValueError, KeyError):
+        return JsonResponse({'results': []}, status=502)
+
+    reply = JsonResponse({'results': results})
+    # La CDN de Vercel guarda la respuesta un día: menos peticiones a Apple
+    reply['Cache-Control'] = 'public, max-age=3600, s-maxage=86400'
+    return reply
+
+
 # Ids de video de YouTube para una canción
 def youtube_video(request):
     title = request.GET.get('title', '').strip()

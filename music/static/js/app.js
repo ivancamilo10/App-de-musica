@@ -1,4 +1,4 @@
-const ITUNES_API = 'https://itunes.apple.com/search';
+const CATALOG_API = '/catalogo/';
 
 // Artistas de cada estado de ánimo: cambia esta lista para cambiar la música
 const MOODS = {
@@ -42,7 +42,7 @@ const state = { queue: [], index: 0, track: null, shuffle: false, repeat: 'off' 
 
 // ---------- Datos ----------
 async function searchTracks(term, limit, extra = '') {
-  const url = `${ITUNES_API}?term=${encodeURIComponent(term)}&media=music&entity=song&limit=${limit}${extra}`;
+  const url = `${CATALOG_API}?term=${encodeURIComponent(term)}&limit=${limit}${extra}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();

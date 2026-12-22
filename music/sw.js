@@ -1,5 +1,5 @@
 // Red primero; la copia solo se usa sin conexión
-const CACHE = 'moodpy-v3';
+const CACHE = 'moodpy-v4';
 
 self.addEventListener('install', () => self.skipWaiting());
 
