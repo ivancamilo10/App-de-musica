@@ -1,4 +1,8 @@
 import os
+import random
+import re
+import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 from django.conf import settings
@@ -84,6 +88,56 @@ def top_songs(request):
 
     reply = JsonResponse({'tracks': tracks})
     reply['Cache-Control'] = 'public, max-age=900, s-maxage=3600'
+    return reply
+
+
+# Canciones parecidas: Deezer dice qué artistas se parecen e iTunes pone sus canciones
+def related_artists(name):
+    try:
+        found = requests.get('https://api.deezer.com/search/artist',
+                             params={'q': name, 'limit': 1}, timeout=6).json()['data']
+        if not found:
+            return []
+        related = requests.get(f"https://api.deezer.com/artist/{int(found[0]['id'])}/related",
+                               params={'limit': 12}, timeout=6).json()['data']
+        return [item['name'] for item in related]
+    except (requests.RequestException, ValueError, KeyError, TypeError):
+        return []
+
+
+def plain(text):
+    return unicodedata.normalize('NFKD', text).encode('ascii', 'ignore').decode().lower()
+
+
+def artist_songs(name):
+    try:
+        response = requests.get('https://itunes.apple.com/search', timeout=6, params={
+            'term': name, 'media': 'music', 'entity': 'song', 'attribute': 'artistTerm', 'limit': 8,
+        })
+        response.raise_for_status()
+        # iTunes también devuelve coincidencias sueltas: solo valen las de ese artista
+        wanted = plain(name)
+        return [song for song in response.json()['results'] if wanted in plain(song.get('artistName', ''))]
+    except (requests.RequestException, ValueError, KeyError):
+        return []
+
+
+def similar(request):
+    # De una colaboración («A & B», «A feat. B») se toma el primer artista
+    artist = re.split(r'\s*(?:,|&| feat\.? | ft\.? )\s*', request.GET.get('artist', '').strip()[:100])[0]
+    if not artist:
+        return JsonResponse({'results': []}, status=400)
+
+    related = related_artists(artist)
+    names = [artist] + random.sample(related, min(5, len(related)))
+    with ThreadPoolExecutor(max_workers=len(names)) as pool:
+        lists = list(pool.map(artist_songs, names))
+
+    results = [song for songs in lists for song in random.sample(songs, min(3, len(songs)))]
+    random.shuffle(results)
+    reply = JsonResponse({'results': results})
+    if results:
+        reply['Cache-Control'] = 'public, max-age=600, s-maxage=3600'
     return reply
 
 

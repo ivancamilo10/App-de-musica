@@ -46,7 +46,11 @@ async function searchTracks(term, limit, extra = '') {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
-  return data.results
+  return toTracks(data.results);
+}
+
+function toTracks(results) {
+  return results
     .filter((item) => item.previewUrl)
     .map((item) => ({
       title: item.trackName,
@@ -93,7 +97,8 @@ function renderTracks(list, tracks) {
     const text = el('span', 'track-text');
     text.append(el('span', 'track-title', track.title), el('span', 'track-artist', track.artist));
     play.append(cover, text);
-    play.addEventListener('click', () => playFrom(tracks, index));
+    // Una playlist se respeta en su orden; en las demás listas siguen canciones parecidas
+    play.addEventListener('click', () => (play.closest('#lists') ? playFrom(tracks, index) : playSimilar(track)));
 
     const like = el('button', 'icon-btn like-btn');
     like.type = 'button';
@@ -539,7 +544,42 @@ function loadTrack(track) {
   startTrack(track);
 }
 
+// ---------- Parecidas ----------
+let radio = false;      // true: la cola se va llenando con canciones parecidas
+let extending = null;   // cola que ya está pidiendo más canciones
+
+const songKey = (track) => `${track.title}|${track.artist}`.toLowerCase().replace(/\s*[([].*?[)\]]/g, '');
+
+async function extendRadio() {
+  const queue = state.queue;
+  const seed = queue[state.index];
+  if (!radio || !seed || extending === queue) return;
+  extending = queue;
+  try {
+    const res = await fetch(`/similares/?${new URLSearchParams({ artist: seed.artist })}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const found = toTracks((await res.json()).results);
+    if (state.queue !== queue) return; // ya se eligió otra canción
+    const seen = new Set(queue.map(songKey));
+    found.forEach((track) => {
+      if (!seen.has(songKey(track))) { seen.add(songKey(track)); queue.push(track); }
+    });
+    if ($('queue').open) renderQueue();
+  } catch (err) {
+    console.error(err);
+  } finally {
+    if (extending === queue) extending = null;
+  }
+}
+
+function playSimilar(track) {
+  playFrom([track], 0);
+  radio = true;
+  extendRadio();
+}
+
 function playFrom(tracks, index) {
+  radio = false;
   state.queue = [...tracks];
   state.index = index;
   loadTrack(state.queue[index]);
@@ -556,6 +596,7 @@ function step(direction) {
     state.index = (state.index + direction + n) % n;
   }
   loadTrack(state.queue[state.index]);
+  if (state.index >= state.queue.length - 2) extendRadio();
 }
 
 function handleEnded() {

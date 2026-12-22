@@ -10,6 +10,7 @@ urlpatterns = [
     path('search/', views.search_songs, name='search'),
     path('catalogo/', views.catalog, name='catalog'),
     path('exitos/', views.top_songs, name='top'),
+    path('similares/', views.similar, name='similar'),
     path('youtube/', views.youtube_video, name='youtube'),
     path('sw.js', views.service_worker, name='sw'),
 ]

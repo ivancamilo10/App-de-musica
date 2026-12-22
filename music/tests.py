@@ -71,3 +71,12 @@ class TopSongsTests(TestCase):
             'title': 'Thunder', 'artist': 'Imagine Dragons',
             'cover': 'https://x/300x300bb.png', 'previewUrl': 'https://x/audio.m4a',
         }])
+
+
+class SimilarTests(TestCase):
+    def test_usa_el_primer_artista_y_sus_parecidos(self):
+        with patch('music.views.related_artists', return_value=['B']) as related, \
+             patch('music.views.artist_songs', side_effect=lambda name: [{'trackName': name}]):
+            results = self.client.get(reverse('music:similar'), {'artist': 'A & Z'}).json()['results']
+        related.assert_called_once_with('A')
+        self.assertEqual(sorted(song['trackName'] for song in results), ['A', 'B'])
