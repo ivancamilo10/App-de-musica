@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="es" data-mood="arriba" data-theme="claro">
+<html lang="es" data-mood="arriba" data-theme="oscuro">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -15,7 +15,7 @@
       root.dataset.mood = mood;
       try {
         var prefs = JSON.parse(localStorage.getItem('moodpy.prefs')) || {};
-        root.dataset.theme = prefs.theme === 'oscuro' ? 'oscuro' : 'claro';
+        root.dataset.theme = prefs.theme === 'claro' ? 'claro' : 'oscuro';
         var color = prefs.moods && prefs.moods[mood] && prefs.moods[mood].color;
         if (/^#[0-9a-f]{6}$/i.test(color)) root.style.setProperty('--mood', color);
       } catch (e) {}
@@ -24,7 +24,7 @@
   <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
   <link rel="icon" href="{% static 'icons/icon-192.png' %}">
   <link rel="apple-touch-icon" href="{% static 'icons/icon-192.png' %}">
-  <meta name="theme-color" content="#17121f">
+  <meta name="theme-color" content="#130c22">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap">

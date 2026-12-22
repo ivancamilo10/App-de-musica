@@ -1,7 +1,7 @@
 /* moodpy: el ánimo elegido es el color de la app y la forma de la letra */
 
 :root {
-  --mood: #e8b95a;
+  --mood: #a875ff;
   /* Fondo claro: el color del ánimo muy rebajado con blanco */
   --bg: color-mix(in srgb, var(--mood) 38%, #fff);
   --ink: #17121f;
@@ -13,17 +13,19 @@
 }
 
 [data-theme="oscuro"] {
-  --bg: color-mix(in srgb, var(--mood) 9%, #141118);
-  --ink: #f1edf5;
-  --on-ink: #17121f;
-  --panel: #2a2532;
+  /* Violeta profundo, teñido por el morado del ánimo */
+  --bg: color-mix(in srgb, var(--mood) 10%, #130c22);
+  --ink: #f2edff;
+  --on-ink: #1a1030;
+  --panel: #281b45;
+  color-scheme: dark;
 }
 
-[data-mood="tranqui"]   { --mood: #8cc9b9; }
-[data-mood="arriba"]    { --mood: #e8b95a; }
-[data-mood="fuerza"]    { --mood: #e4735a; }
-[data-mood="nostalgia"] { --mood: #8d9fe0; }
-[data-mood="fiesta"]    { --mood: #dd86bd; }
+[data-mood="tranqui"]   { --mood: #8f94f7; }
+[data-mood="arriba"]    { --mood: #a875ff; }
+[data-mood="fuerza"]    { --mood: #c455f5; }
+[data-mood="nostalgia"] { --mood: #b0a0dc; }
+[data-mood="fiesta"]    { --mood: #e56ad8; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -500,3 +502,11 @@ input[type="range"] { accent-color: var(--accent); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+input[type="radio"] { accent-color: var(--mood); }
+
+/* En oscuro, el morado marca el ánimo elegido y las acciones principales */
+[data-theme="oscuro"] .mood[aria-pressed="true"],
+[data-theme="oscuro"] .logo { color: var(--accent); }
+[data-theme="oscuro"] .pill { background: var(--mood); color: var(--on-ink); }
+[data-theme="oscuro"] .nav a[aria-current="page"] { border-bottom-color: var(--mood); }

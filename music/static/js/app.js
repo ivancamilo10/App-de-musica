@@ -23,13 +23,13 @@ let saved = readStore('moodpy.saved', []);
 const prefs = readStore('moodpy.prefs', {});
 prefs.moods ??= {};
 
-const SWATCHES = ['#8cc9b9', '#a9bf8a', '#e8b95a', '#e4735a', '#dd86bd', '#b29ad9', '#8d9fe0', '#9aa4ae'];
+const SWATCHES = ['#a875ff', '#8f94f7', '#c455f5', '#e56ad8', '#b0a0dc', '#6fc4d9', '#e8b95a', '#e4735a'];
 const artistsFor = (mood) => (prefs.moods[mood]?.artists?.length ? prefs.moods[mood].artists : MOODS[mood].artists);
 const savePrefs = () => writeStore('moodpy.prefs', JSON.stringify(prefs));
 
 function applyLook() {
   const root = document.documentElement;
-  root.dataset.theme = prefs.theme === 'oscuro' ? 'oscuro' : 'claro';
+  root.dataset.theme = prefs.theme === 'claro' ? 'claro' : 'oscuro';
   const color = prefs.moods[root.dataset.mood]?.color;
   if (/^#[0-9a-f]{6}$/i.test(color)) root.style.setProperty('--mood', color);
   else root.style.removeProperty('--mood');
